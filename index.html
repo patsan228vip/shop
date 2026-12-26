@@ -28,6 +28,7 @@ nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--bg);bor
 nav button{flex:1;background:none;color:var(--mut)}
 nav .on{color:var(--text)}
 #app:has(.buy){zoom:1.2}
+.arr{position:absolute;top:50%;transform:translateY(-50%);width:36px;height:36px;padding:0;border-radius:99px;background:#000a;color:#fff;font-size:22px}
 </style>
 </head>
 <body>
@@ -67,7 +68,7 @@ function render(){
   const i=ITEMS.find(x=>x.id===open);
   if(i){
     $("app").innerHTML=`<button onclick="show(null)">←</button>
-    <div class="item" style="margin-top:8px;cursor:auto"><div class="slides">${i.photos.map(ph).join("")}</div></div>
+    <div class="item" style="margin-top:8px;cursor:auto"><div class="slides">${i.photos.map(ph).join("")}</div><button class="arr" style="left:8px" onclick="flip(-1)">‹</button><button class="arr" style="right:8px" onclick="flip(1)">›</button></div>
     <div class="price">${money(i.price)}</div><b>${i.name}</b>
     <div class="row"><span>Размер</span>${i.size}</div>
     <div class="row"><span>Состояние</span>${i.state}</div>
@@ -84,6 +85,7 @@ function render(){
 }
 tg?.BackButton?.onClick(()=>show(null));
 render();
+function flip(d){const s=document.querySelector(".slides");s.scrollBy({left:d*s.clientWidth,behavior:"smooth"})}
 </script>
 </body>
 </html>
