@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Мой шоп</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{color-scheme:dark;--bg:#000;--card:#161618;--text:#fff;--mut:#8b8b90;--line:#242427}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--text);font:15px/1.45 system-ui,sans-serif;max-width:480px;margin:auto;padding:12px 8px 90px}
+button{font:inherit;color:inherit;background:var(--card);border:0;border-radius:12px;padding:10px 16px;cursor:pointer}
+input{width:100%;font:inherit;color:inherit;background:var(--card);border:0;border-radius:12px;padding:11px 14px;margin-bottom:8px}
+.chips{display:flex;gap:8px;overflow-x:auto;margin-bottom:12px}
+.chips button{border-radius:99px;white-space:nowrap}
+.chips .on,.buy{background:#f4f4f5;color:#000}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 10px}
+.item{position:relative;cursor:pointer}
+.ph{aspect-ratio:4/5;border-radius:14px;background:var(--card) center/cover;width:100%}
+.price{font-weight:800;font-size:17px;margin-top:6px}
+.slides{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:8px}
+.slides .ph{flex:0 0 100%;scroll-snap-align:start}
+.row{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line)}
+.row span{color:var(--mut)}
+p{margin:14px 0;white-space:pre-line}
+.buy{width:100%;font-weight:700;padding:14px;margin-top:8px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;background:none;color:var(--mut)}
+nav .on{color:var(--text)}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<nav id="nav"></nav>
+<script>
+// ===== МЕНЯЙ ТУТ =====
+// cat: Футболки, Куртки, Кофты, Джинсы или Обувь
+const SELLER = "твой_юзернейм"; // без @
+const ABOUT = "Мой магазин шмоток.\nДоставка и оплата: напиши сюда свои условия.";
+const ITEMS = [
+  {id:1,name:"Худи пример",price:7000,cat:"Кофты",size:"L",state:"Новая",text:"Описание вещи",post:"https://t.me/твой_канал/1",photos:["photos/1.jpg","photos/1b.jpg"]},
+  {id:2,name:"Футболка пример",price:3000,cat:"Футболки",size:"one size",state:"Б/у",text:"Описание вещи",post:"https://t.me/твой_канал/1",photos:["photos/2.jpg"]},
+  {id:3,name:"Кроссы пример",price:2500,cat:"Обувь",size:"one size",state:"Новая",text:"Описание вещи",post:"https://t.me/твой_канал/1",photos:["photos/3.jpg"]}
+];
+// =====================
+const tg = window.Telegram?.WebApp;
+tg?.ready(); tg?.expand();
+let tab="home", cat="Все", query="", open=null;
+const $=id=>document.getElementById(id);
+const money=n=>n.toLocaleString("ru-RU")+" ₽";
+const ph=src=>`<div class="ph" style="background-image:url('${src}')"></div>`;
+
+function show(id){open=id;render();scrollTo(0,0);id?tg?.BackButton?.show():tg?.BackButton?.hide()}
+function go(t){tab=t;show(null)}
+function buy(id){
+  const i=ITEMS.find(x=>x.id===id);
+  const msg=`Привет! Хочу купить:\n1. ${i.name} (размер ${i.size}) — ${money(i.price)}\n${i.post?i.post+"\n":""}Итого: ${money(i.price)}`;
+  const url=`https://t.me/${SELLER}?text=`+encodeURIComponent(msg);
+  tg?.openTelegramLink ? tg.openTelegramLink(url) : window.open(url);
+}
+function cards(){
+  const list=ITEMS.filter(i=>(cat==="Все"||i.cat===cat)&&i.name.toLowerCase().includes(query.toLowerCase()));
+  return list.map(i=>`<div class="item" onclick="show(${i.id})">${ph(i.photos[0])}<div class="price">${money(i.price)}</div>${i.name}</div>`).join("")||"Тут пока пусто";
+}
+function render(){
+  const i=ITEMS.find(x=>x.id===open);
+  if(i){
+    $("app").innerHTML=`<button onclick="show(null)">←</button>
+    <div class="item" style="margin-top:8px;cursor:auto"><div class="slides">${i.photos.map(ph).join("")}</div></div>
+    <div class="price">${money(i.price)}</div><b>${i.name}</b>
+    <div class="row"><span>Размер</span>${i.size}</div>
+    <div class="row"><span>Состояние</span>${i.state}</div>
+    <p>${i.text}</p><button class="buy" onclick="buy(${i.id})">Написать продавцу</button>`;
+  } else if(tab==="about"){
+    $("app").innerHTML=`<p>${ABOUT}</p>`;
+  } else {
+    const cats=["Все","Футболки","Куртки","Кофты","Джинсы","Обувь"];
+    $("app").innerHTML=`<input placeholder="Поиск" value="${query.replace(/"/g,"&quot;")}" oninput="query=this.value;document.getElementById('grid').innerHTML=cards()">
+    <div class="chips">${cats.map(c=>`<button class="${c===cat?"on":""}" onclick="cat='${c}';render()">${c}</button>`).join("")}</div>
+    <div class="grid" id="grid">${cards()}</div>`;
+  }
+  $("nav").innerHTML=[["home","Главная"],["about","О магазине"]].map(([t,n])=>`<button class="${t===tab?"on":""}" onclick="go('${t}')">${n}</button>`).join("");
+}
+tg?.BackButton?.onClick(()=>show(null));
+render();
+</script>
+</body>
+</html>
