@@ -38,6 +38,9 @@ nav .on{color:var(--text)}
 .dots{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);display:flex;gap:6px;padding:5px 8px;border-radius:99px;background:#0006}
 .dots i{width:7px;height:7px;border-radius:50%;background:#fff6}
 .dots i.on{background:#fff}
+.box{background:var(--card);border-radius:14px;padding:14px;margin-bottom:8px}
+.big{font-size:56px;font-weight:900;line-height:1.1}
+.cta{display:block;width:100%;margin-top:8px;font-weight:700}
 </style>
 </head>
 <body>
@@ -47,7 +50,15 @@ nav .on{color:var(--text)}
 // ===== МЕНЯЙ ТУТ =====
 // cat: Футболки, Куртки, Кофты, Джинсы или Обувь
 const SELLER = "vipvampzombiepatsan"; // без @
-const ABOUT = "Мой магазин шмоток.\nДоставка и оплата: напиши сюда свои условия.";
+const ABOUT = `
+<div class="box" style="text-align:center"><div class="big">300+</div>отзывов</div>
+<div class="box">✅ Весь товар строго оригинальный</div>
+<div class="box">📦 Отправка по полной предоплате</div>
+<div class="box">🤝 Личная встреча в Новосибирске</div>
+<div class="box">🚫 Возврата нет</div>
+<button class="cta" onclick="go('home')">Смотреть товар в наличии</button>
+<button class="cta" onclick="dm('molodoychifir')">Написать @molodoychifir</button>
+<button class="cta" onclick="dm('egor_krytoi_pots')">Написать @egor_krytoi_pots</button>`;
 const ITEMS = [
   {id:1,name:"Поло Mordor Траур",price:11990,cat:"Футболки",size:"S, пойдет на M",state:"Абсолютно новое",text:"Поло как у Sematary!",post:"https://t.me/hoodstoreee/6565",photos:["photos/1.jpg","photos/1b.jpg"]},
   {id:2,name:"Robin's Jean Waxed Jacket",price:16490,cat:"Куртки",size:"XXL, пойдет на XL",state:"Новая на навесных",text:"Супер куртка, вся покрыта воском!",post:"https://t.me/hoodstoreee/6557",photos:["photos/2.jpg","photos/2b.jpg","photos/2c.jpg"]},
@@ -84,7 +95,7 @@ function render(){
     <div class="row"><span>Состояние</span>${i.state}</div>
     <p>${i.text}</p><button class="buy" onclick="buy(${i.id})">Написать продавцу</button>`;
   } else if(tab==="about"){
-    $("app").innerHTML=`<p>${ABOUT}</p>`;
+    $("app").innerHTML=ABOUT;
   } else {
     const cats=["Все","Футболки","Куртки","Кофты","Джинсы","Обувь","Аксессуары"];
     $("app").innerHTML=`<input placeholder="Поиск" value="${query.replace(/"/g,"&quot;")}" oninput="query=this.value;document.getElementById('grid').innerHTML=cards()">
@@ -99,6 +110,7 @@ function flip(d){const s=document.querySelector(".slides");s.scrollBy({left:d*s.
 addEventListener("wheel",e=>{const c=e.target.closest(".chips");if(!c)return;e.preventDefault();c.scrollLeft+=e.deltaY},{passive:false});
 new MutationObserver(()=>{const s=document.querySelector(".slides");if(!s||s.children.length<2||s.parentNode.querySelector(".dots"))return;const d=document.createElement("div");d.className="dots";d.innerHTML="<i></i>".repeat(s.children.length);s.after(d);const u=()=>{const n=Math.round(s.scrollLeft/(s.clientWidth+8));[...d.children].forEach((x,k)=>x.className=k===n?"on":"")};s.onscroll=u;u()}).observe(document.getElementById("app"),{childList:true});
 function pick(c){const x=document.querySelector(".chips").scrollLeft;cat=c;render();document.querySelector(".chips").scrollLeft=x}
+function dm(u){const url="https://t.me/"+u;tg?.openTelegramLink?tg.openTelegramLink(url):window.open(url)}
 </script>
 </body>
 </html>
