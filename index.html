@@ -34,6 +34,10 @@ nav .on{color:var(--text)}
 .arr+.arr::after{transform:translateX(-2px) rotate(135deg)}
 .chips,.slides{scrollbar-width:none}
 .chips::-webkit-scrollbar,.slides::-webkit-scrollbar{display:none}
+@media (hover:none){.arr{display:none}}
+.dots{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);display:flex;gap:6px;padding:5px 8px;border-radius:99px;background:#0006}
+.dots i{width:7px;height:7px;border-radius:50%;background:#fff6}
+.dots i.on{background:#fff}
 </style>
 </head>
 <body>
@@ -45,7 +49,7 @@ nav .on{color:var(--text)}
 const SELLER = "vipvampzombiepatsan"; // без @
 const ABOUT = "Мой магазин шмоток.\nДоставка и оплата: напиши сюда свои условия.";
 const ITEMS = [
-  {id:1,name:"Поло Mordor Траур",price:11990,cat:"Футболки",size:"S, пойдет на M",state:"абсолютно новое",text:"Поло как у Sematary!",post:"https://t.me/hoodstoreee/6565",photos:["photos/1.jpg","photos/1b.jpg"]},
+  {id:1,name:"Поло Mordor Траур",price:11990,cat:"Футболки",size:"S, пойдет на M",state:"Абсолютно новое",text:"Поло как у Sematary!",post:"https://t.me/hoodstoreee/6565",photos:["photos/1.jpg","photos/1b.jpg"]},
   {id:2,name:"Футболка пример",price:3000,cat:"Футболки",size:"one size",state:"Б/у",text:"Описание вещи",post:"https://t.me/твой_канал/1",photos:["photos/2.jpg"]},
   {id:3,name:"Кроссы пример",price:2500,cat:"Обувь",size:"one size",state:"Новая",text:"Описание вещи",post:"https://t.me/твой_канал/1",photos:["photos/3.jpg"]}
 ];
@@ -92,6 +96,7 @@ tg?.BackButton?.onClick(()=>show(null));
 render();
 function flip(d){const s=document.querySelector(".slides");s.scrollBy({left:d*s.clientWidth,behavior:"smooth"})}
 addEventListener("wheel",e=>{const c=e.target.closest(".chips");if(!c)return;e.preventDefault();c.scrollLeft+=e.deltaY},{passive:false});
+new MutationObserver(()=>{const s=document.querySelector(".slides");if(!s||s.children.length<2||s.parentNode.querySelector(".dots"))return;const d=document.createElement("div");d.className="dots";d.innerHTML="<i></i>".repeat(s.children.length);s.after(d);const u=()=>{const n=Math.round(s.scrollLeft/(s.clientWidth+8));[...d.children].forEach((x,k)=>x.className=k===n?"on":"")};s.onscroll=u;u()}).observe(document.getElementById("app"),{childList:true});
 </script>
 </body>
 </html>
