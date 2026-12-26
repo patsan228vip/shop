@@ -88,7 +88,7 @@ function render(){
   } else {
     const cats=["Все","Футболки","Куртки","Кофты","Джинсы","Обувь","Аксессуары"];
     $("app").innerHTML=`<input placeholder="Поиск" value="${query.replace(/"/g,"&quot;")}" oninput="query=this.value;document.getElementById('grid').innerHTML=cards()">
-    <div class="chips">${cats.map(c=>`<button class="${c===cat?"on":""}" onclick="cat='${c}';render()">${c}</button>`).join("")}</div>
+    <div class="chips">${cats.map(c=>`<button class="${c===cat?"on":""}" onclick="pick('${c}')">${c}</button>`).join("")}</div>
     <div class="grid" id="grid">${cards()}</div>`;
   }
   $("nav").innerHTML=[["home","Главная"],["about","О магазине"]].map(([t,n])=>`<button class="${t===tab?"on":""}" onclick="go('${t}')">${n}</button>`).join("");
@@ -98,6 +98,7 @@ render();
 function flip(d){const s=document.querySelector(".slides");s.scrollBy({left:d*s.clientWidth,behavior:"smooth"})}
 addEventListener("wheel",e=>{const c=e.target.closest(".chips");if(!c)return;e.preventDefault();c.scrollLeft+=e.deltaY},{passive:false});
 new MutationObserver(()=>{const s=document.querySelector(".slides");if(!s||s.children.length<2||s.parentNode.querySelector(".dots"))return;const d=document.createElement("div");d.className="dots";d.innerHTML="<i></i>".repeat(s.children.length);s.after(d);const u=()=>{const n=Math.round(s.scrollLeft/(s.clientWidth+8));[...d.children].forEach((x,k)=>x.className=k===n?"on":"")};s.onscroll=u;u()}).observe(document.getElementById("app"),{childList:true});
+function pick(c){const x=document.querySelector(".chips").scrollLeft;cat=c;render();document.querySelector(".chips").scrollLeft=x}
 </script>
 </body>
 </html>
