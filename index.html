@@ -29,6 +29,11 @@ nav button{flex:1;background:none;color:var(--mut)}
 nav .on{color:var(--text)}
 #app:has(.buy){zoom:1.2}
 .arr{position:absolute;top:50%;transform:translateY(-50%);width:36px;height:36px;padding:0;border-radius:99px;background:#000a;color:#fff;font-size:22px}
+.arr{font-size:0}
+.arr::after{content:"";display:block;width:9px;height:9px;margin:auto;border:solid #fff;border-width:2px 0 0 2px;transform:translateX(2px) rotate(-45deg)}
+.arr+.arr::after{transform:translateX(-2px) rotate(135deg)}
+.chips,.slides{scrollbar-width:none}
+.chips::-webkit-scrollbar,.slides::-webkit-scrollbar{display:none}
 </style>
 </head>
 <body>
@@ -86,6 +91,7 @@ function render(){
 tg?.BackButton?.onClick(()=>show(null));
 render();
 function flip(d){const s=document.querySelector(".slides");s.scrollBy({left:d*s.clientWidth,behavior:"smooth"})}
+addEventListener("wheel",e=>{const c=e.target.closest(".chips");if(!c)return;e.preventDefault();c.scrollLeft+=e.deltaY},{passive:false});
 </script>
 </body>
 </html>
