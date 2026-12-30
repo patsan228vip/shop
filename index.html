@@ -75,7 +75,7 @@ function go(t){tab=t;show(null)}
 function buy(id){
   const i=ITEMS.find(x=>x.id===id);
   const msg=`Привет! Хочу купить:\n${i.name} (размер ${i.size}) — ${money(i.price)}\n${i.post?i.post+"\n":""}`;
-  const url=`https://t.me/${SELLER}?text=`+encodeURIComponent(msg);
+  const url=`https://t.me/${i.seller||SELLER}?text=`+encodeURIComponent(msg);
   tg?.openTelegramLink ? tg.openTelegramLink(url) : window.open(url);
 }
 function cards(){
